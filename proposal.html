@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18090f">
+  <meta name="description" content="One special question for Aayushe.">
+  <title>A Question for Aayushe</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main id="experience" aria-label="A special proposal for Aayushe">
+    <section class="scene active proposal-scene" aria-label="A special proposal">
+      <div class="scene-inner">
+        <p class="eyebrow">And now, one question from my heart</p>
+        <h2>Will you stay with me?</h2>
+
+        <figure class="first-meeting proposal-photo">
+          <img src="proposal.jpeg" alt="A romantic proposal moment">
+          <figcaption>
+            <span class="eyebrow">For me its always you</span>
+            <p>I really want you to know how much you mean to me timi jasto chau timro smile  timro bolne tarika timro dressup timro everything I genuinely love the way you are haina ani timi sanga kura garda man ma euta different happiness feel huncha jun aru snhha of course hudaina
+Ma timilai perfect relationship ko promise garna nasakey ne  but I can promise you that I'll always try to understand you no matter what and  respect your feelings listen to you always going to be your biggest supporter and be there for you whenever you need someone so 
+today I just want to ask you something from the bottom of my heart
+Will you let me be the person who loves you cares for you  supports younmakes you smile every single time and stays beside you through all the little and big moments of your life ....??
+Will you give me the chance to create beautiful memories with you like going temple together watching your fav series make you feel special and to love you a little more 
+Willl youu......????</p>
+          </figcaption>
+        </figure>
+
+        <a class="action primary" href="final.html">This is for you <span aria-hidden="true">♡</span></a>
+      </div>
+    </section>
+  </main>
+  <button class="music-toggle" aria-label="Turn music on" aria-pressed="false" title="Optional music">♫</button>
+  <span class="music-note" aria-hidden="true">Music is off</span>
+  <audio id="birthday-music" loop preload="none"></audio>
+
+  <script src="script.js"></script>
+  <audio id="bgMusic" autoplay loop>
+    <source src="bacha.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+window.addEventListener("load", function () {
+    const music = document.getElementById("bgMusic");
+    music.volume = 1;
+    music.play().catch(() => {
+        document.addEventListener("click", function startMusic() {
+            music.play();
+        }, { once: true });
+    });
+});
+</script>
+</body>
+</html>

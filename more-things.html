@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18090f">
+  <title>More Things</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .things-list {
+      width: min(100%, 580px);
+      display: grid;
+      gap: 18px;
+      margin: 24px auto 28px;
+    }
+    .thing-card {
+      display: grid;
+      grid-template-columns: 1fr 54px;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid rgba(128, 0, 32, .12);
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 250, 247, .92), rgba(255, 232, 237, .62));
+      box-shadow: 0 14px 34px rgba(91, 0, 24, .12);
+      text-align: left;
+    }
+    .thing-copy {
+      min-width: 0;
+    }
+    .thing-label {
+      display: block;
+      margin-bottom: 7px;
+      color: #800020;
+      font-size: .69rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .thing-text {
+      width: 100%;
+      min-height: 84px;
+      border: 1px solid rgba(128, 0, 32, .16);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, .72);
+      color: #5b0018;
+      font: 500 .92rem/1.55 var(--serif);
+      user-select: text;
+    }
+    .thing-player {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+    }
+    .thing-play {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #800020;
+      color: #fffaf7;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(128, 0, 32, .22);
+    }
+    .thing-play:hover {
+      background: #9b1638;
+    }
+    .thing-play svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .thing-progress {
+      width: 54px;
+      height: 4px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(128, 0, 32, .16);
+      cursor: pointer;
+    }
+    .thing-progress::-webkit-slider-thumb {
+      width: 9px;
+      height: 9px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid #fffaf7;
+      border-radius: 50%;
+      background: #800020;
+    }
+    .thing-progress::-moz-range-thumb {
+      width: 7px;
+      height: 7px;
+      border: 2px solid #fffaf7;
+      border-radius: 50%;
+      background: #800020;
+    }
+    @media (max-width: 480px) {
+      .things-list {
+        width: 100%;
+        gap: 12px;
+      }
+      .thing-card {
+        grid-template-columns: 1fr 46px;
+        padding: 12px;
+      }
+      .thing-play {
+        width: 42px;
+        height: 42px;
+      }
+      .thing-progress {
+        width: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main id="experience" aria-label="More things">
+    <section class="scene active" aria-label="More things">
+      <div class="scene-inner">
+        <p class="eyebrow">More things</p>
+        <h2></h2>
+
+        <div class="things-list">
+          <div class="thing-card">
+            <div class="thing-copy">
+              <span class="thing-label">Aba tareef jhutho lagla tara</span>
+              <div class="thing-text">Sachi si hain yeh taarifein <br>
+Dil se jo maine kari hain <br>
+Jo tu mila to saji hain <br>
+duniya meri humdum</div>
+            </div>
+            <div class="thing-player">
+              <button class="thing-play" type="button" aria-label="Play song 1" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <input class="thing-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek song 1">
+              <audio preload="metadata" src="Sachi si hai ye tarife ✨🤍...love lyrics explorepage✨ trendingreels ａｅｓｔｈｅｔｉｃ.mp3"></audio>
+            </div>
+          </div>
+
+          <div class="thing-card">
+            <div class="thing-copy">
+              <span class="thing-label">yedi bagwan lai magda ne dinu bhayena  bhne </span>
+              <div class="thing-text">Chheen loonga tumhe saari duniya se hi <br>
+Tere ishq pe haan haq mera hi toh hai <br>
+Keh diya hai ye maine mere Rabb se bhi
+</div>
+            </div>
+            <div class="thing-player">
+              <button class="thing-play" type="button" aria-label="Play song 2" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <input class="thing-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek song 2">
+              <audio preload="metadata" src="bagwan.mp3"></audio>
+            </div>
+          </div>
+
+          <div class="thing-card">
+            <div class="thing-copy">
+              <span class="thing-label">k dim timii afai bhna timilai pauna</span>
+              <div class="thing-text">Dil dun. <br>jaan dun, <br>kya doon. <br> itna bata de</div>
+            </div>
+            <div class="thing-player">
+              <button class="thing-play" type="button" aria-label="Play song 3" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <input class="thing-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek song 3">
+              <audio preload="metadata" src="kya dun.mp3"></audio>
+            </div>
+          </div>
+        </div>
+
+        <a class="action" href="proposal.html">Continue <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  <button class="music-toggle" aria-label="Turn music on" aria-pressed="false" title="Optional music">♫</button>
+  <span class="music-note" aria-hidden="true">Music is off</span>
+  <audio id="birthday-music" loop preload="none"></audio>
+
+  <script src="script.js"></script>
+  <script>
+    const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+    const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>';
+
+    document.querySelectorAll(".thing-card").forEach((card, index) => {
+      const audio = card.querySelector("audio");
+      const button = card.querySelector(".thing-play");
+      const progress = card.querySelector(".thing-progress");
+
+      const setPlayingUI = isPlaying => {
+        button.innerHTML = isPlaying ? pauseIcon : playIcon;
+        button.setAttribute("aria-pressed", String(isPlaying));
+        button.setAttribute("aria-label", isPlaying ? `Pause song ${index + 1}` : `Play song ${index + 1}`);
+      };
+
+      button.addEventListener("click", () => {
+        if (audio.paused) {
+          document.querySelectorAll(".thing-card audio").forEach(otherAudio => {
+            if (otherAudio !== audio) otherAudio.pause();
+          });
+          audio.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener("play", () => setPlayingUI(true));
+      audio.addEventListener("pause", () => setPlayingUI(false));
+      audio.addEventListener("timeupdate", () => {
+        progress.value = audio.duration ? String((audio.currentTime / audio.duration) * 100) : "0";
+      });
+      audio.addEventListener("ended", () => {
+        progress.value = "0";
+        setPlayingUI(false);
+      });
+
+      progress.addEventListener("input", () => {
+        if (Number.isFinite(audio.duration)) {
+          audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

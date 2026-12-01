@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18090f">
+  <meta name="description" content="Remembering the day it began.">
+  <title>The day it began</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main id="experience" aria-label="The day it began">
+    <section class="scene active" aria-label="The day it began">
+      <div class="scene-inner">
+        <h2>The day it began</h2>
+        <figure class="first-meeting">
+          <img class="walk-photo" src="walk.jpeg" alt="A photo of us walking together">
+          <figcaption>
+            <span class="eyebrow">The day it began</span>
+            <p>I still remember the first day—jun din maile timilai dekheko teyaa teti kheraa i found u preety tespaxhi exam ma timile help ghreu ani feri bus ma bhet bho tyaa kura ghrdai gayee paxiii tw jhn dheraiii man parekoo teyoooo</p>
+          </figcaption>
+        </figure>
+        <a class="action" href="why-you.html">Continue <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  <button class="music-toggle" aria-label="Turn music on" aria-pressed="false" title="Optional music">♫</button>
+  <span class="music-note" aria-hidden="true">Music is off</span>
+  <audio id="birthday-music" loop preload="none"></audio>
+
+  <script src="script.js"></script>
+  <audio id="bgMusic" autoplay loop>
+    <source src="PEHLI NAZAR.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+window.addEventListener("load", function () {
+    const music = document.getElementById("bgMusic");
+    music.volume = 1;
+    music.play().catch(() => {
+        document.addEventListener("click", function startMusic() {
+            music.play();
+        }, { once: true });
+    });
+});
+</script>
+</body>
+</html>

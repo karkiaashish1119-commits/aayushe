@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18090f">
+  <meta name="description" content="A little photobooth moment for Aayushe.">
+  <title>Photobooth</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23800020'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' fill='%23fffaf7'%3E%26%23x2665;%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .photobooth-shell {
+      width: min(100%, 860px);
+      margin: 28px auto;
+    }
+    .photo-strip {
+      width: 100%;
+      padding: 18px;
+      border: 1px solid rgba(91, 0, 24, .1);
+      border-radius: 20px;
+      background: rgba(255, 250, 245, .58);
+      box-shadow: 0 16px 38px rgba(91, 0, 24, .1);
+    }
+    .strip-photos {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(36px, 7vh, 64px);
+    }
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 4vw, 36px);
+    }
+    .photo-row:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+    .strip-photos img {
+      width: 42%;
+      flex: 0 0 42%;
+      aspect-ratio: 4 / 5;
+      display: block;
+      padding: 7px 7px 24px;
+      border: 1px solid rgba(91, 0, 24, .12);
+      border-radius: 4px;
+      object-fit: cover;
+      background: #fffaf5;
+      box-shadow: 0 9px 22px rgba(91, 0, 24, .16);
+    }
+    .photo-row:nth-child(odd) img {
+      transform: rotate(-2deg);
+    }
+    .photo-row:nth-child(even) img {
+      transform: rotate(2deg);
+    }
+    .photo-details {
+      flex: 1;
+      min-width: 0;
+    }
+    .photo-note {
+      cursor: default;
+    }
+    .photo-music {
+      display: none;
+    }
+    .custom-music-player {
+      width: 100%;
+      max-width: 390px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      border: 1px solid rgba(128, 0, 32, .12);
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 250, 247, .88), rgba(255, 232, 237, .58));
+      box-shadow: 0 14px 34px rgba(91, 0, 24, .12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #800020;
+    }
+    .custom-music-player .photo-note {
+      min-height: 0;
+      margin: 3px 0 0;
+      color: var(--wine);
+      font: 500 clamp(.74rem, 1.4vw, .92rem)/1.45 var(--serif);
+      text-align: center;
+    }
+    .player-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .player-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .player-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .player-title,
+    .player-artist {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .player-title {
+      font: 700 .86rem/1.25 var(--sans);
+      letter-spacing: .01em;
+    }
+    .player-artist {
+      margin-top: 3px;
+      color: #70404d;
+      font: 500 .72rem/1.2 var(--sans);
+    }
+    .player-artist.photo-note {
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+    }
+    .player-play {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #800020;
+      color: #fffaf7;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(128, 0, 32, .22);
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .player-play:hover {
+      transform: scale(1.06);
+      background: #9b1638;
+      box-shadow: 0 9px 20px rgba(128, 0, 32, .28);
+    }
+    .player-play:active {
+      transform: scale(.92);
+    }
+    .player-play svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+    .player-progress-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) 34px;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .player-time {
+      color: #70404d;
+      font: 600 .61rem/1 var(--sans);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .player-progress,
+    .player-volume {
+      --range-progress: 0%;
+      height: 4px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(to right, #800020 var(--range-progress), rgba(128, 0, 32, .16) var(--range-progress));
+      cursor: pointer;
+    }
+    .player-progress::-webkit-slider-thumb,
+    .player-volume::-webkit-slider-thumb {
+      width: 11px;
+      height: 11px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2px solid #fffaf7;
+      border-radius: 50%;
+      background: #800020;
+      box-shadow: 0 2px 7px rgba(128, 0, 32, .28);
+    }
+    .player-progress::-moz-range-thumb,
+    .player-volume::-moz-range-thumb {
+      width: 8px;
+      height: 8px;
+      border: 2px solid #fffaf7;
+      border-radius: 50%;
+      background: #800020;
+      box-shadow: 0 2px 7px rgba(128, 0, 32, .28);
+    }
+    .player-volume-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 7px;
+    }
+    .player-volume-icon {
+      width: 14px;
+      height: 14px;
+      color: #70404d;
+      fill: currentColor;
+    }
+    .player-volume {
+      width: 86px;
+      height: 3px;
+      --range-progress: 70%;
+    }
+    @media (max-width: 480px) {
+      .custom-music-player {
+        max-width: 100%;
+        padding: 9px;
+        border-radius: 15px;
+      }
+      .player-play {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+      }
+      .player-progress-row {
+        grid-template-columns: 30px minmax(0, 1fr) 30px;
+        gap: 4px;
+      }
+      .player-volume {
+        width: 72px;
+      }
+    }
+    .strip-caption {
+      padding-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #800020;
+      font: 500 .72rem var(--serif);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 700px) {
+      .photobooth-shell {
+        width: min(100%, 460px);
+      }
+    }
+    @media (max-width: 480px) {
+      .photobooth-shell {
+        width: 100%;
+      }
+      .photo-strip {
+        padding: 12px;
+      }
+      .strip-caption {
+        font-size: .58rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main id="experience" aria-label="A photobooth moment for Aayushe">
+    <section class="scene active photobooth-scene" aria-label="Photobooth">
+      <div class="scene-inner">
+        <p class="eyebrow">perfect audio</p>
+        <h2></h2>
+
+        <div class="photobooth-shell">
+          <div class="photo-strip" aria-label="Aayushe photobooth photos">
+            <div class="strip-photos">
+              <div class="photo-row">
+                <img src="aayushe (1).jpeg" alt="Aayushe portrait" loading="lazy">
+                <div class="photo-details">
+                  <div class="custom-music-player" aria-label="Music player">
+                    <div class="player-main">
+                      <div class="player-heading">
+                        <div class="player-meta">
+                          <div class="player-title">Tere Aage</div>
+                          <p class="player-artist photo-note">Tere aage ye duniya hai pheeki si <br>
+
+Mere bin tu na hogi kisi ki bhi <br>
+Ab ye zaahir sar-e-aam hai, elaan hai</p>
+                        </div>
+                        <button class="player-play" type="button" aria-label="Play Tere Aage" aria-pressed="false">
+                          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        </button>
+                      </div>
+                      <div class="player-progress-row">
+                        <span class="player-time player-current">0:00</span>
+                        <input class="player-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song">
+                        <span class="player-time player-duration">0:00</span>
+                        <div class="player-volume-row">
+                          <svg class="player-volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05A4.486 4.486 0 0016.5 12zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                          <input class="player-volume" type="range" min="0" max="1" value="0.7" step="0.01" aria-label="Volume">
+                        </div>
+                      </div>
+                    </div>
+                    <audio class="photo-music" preload="metadata">
+                      <source src="tere agey.mp3" type="audio/mpeg">
+                    </audio>
+                  </div>
+                </div>
+              </div>
+              <div class="photo-row">
+                <img src="aayushe (2).jpeg" alt="Aayushe smiling" loading="lazy">
+                <div class="photo-details">
+                  <div class="custom-music-player" aria-label="Music player">
+                    <div class="player-main">
+                      <div class="player-heading">
+                        <div class="player-meta">
+                          <div class="player-title">Pehli Baar</div>
+                          <p class="player-artist photo-note">Saara din usey dhoondhte rahe <br>
+Naino ki lagi naukri… <br>
+Dikh gayi toh hai usi mein <br>
+Aaj ki kamaayi meri <br>
+Muskura bhi de toh mujhe lage <br>
+Jeet li koi lottery…</p>
+                        </div>
+                        <button class="player-play" type="button" aria-label="Play Pehli Baar" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        </button>
+                      </div>
+                      <div class="player-progress-row">
+                        <span class="player-time player-current">0:00</span>
+                        <input class="player-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song">
+                        <span class="player-time player-duration">0:00</span>
+                        <div class="player-volume-row">
+                          <svg class="player-volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05A4.486 4.486 0 0016.5 12zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                          <input class="player-volume" type="range" min="0" max="1" value="0.7" step="0.01" aria-label="Volume">
+                        </div>
+                      </div>
+                    </div>
+                    <audio class="photo-music" preload="metadata">
+                      <source src="PEHLI BAAR.mp3" type="audio/mpeg">
+                    </audio>
+                  </div>
+                </div>
+              </div>
+              <div class="photo-row">
+                <img src="aayushe (3).jpeg" alt="Aayushe outdoors" loading="lazy">
+                <div class="photo-details">
+                  <div class="custom-music-player" aria-label="Music player">
+                    <div class="player-main">
+                      <div class="player-heading">
+                        <div class="player-meta">
+                          <div class="player-title">Dekha Karu</div>
+                          <p class="player-artist photo-note">Dekha Karoon Saari Umar <br>
+Tere Nishan, Be-Intehaan <br>
+Koi Kasar Na Rahe, Meri Khabar Na Rahe <br>[-]
+Chhu Le Mujhe Is Kadar Be-Intehaan</p>
+                        </div>
+                        <button class="player-play" type="button" aria-label="Play Dekha Karu" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        </button>
+                      </div>
+                      <div class="player-progress-row">
+                        <span class="player-time player-current">0:00</span>
+                        <input class="player-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song">
+                        <span class="player-time player-duration">0:00</span>
+                        <div class="player-volume-row">
+                          <svg class="player-volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05A4.486 4.486 0 0016.5 12zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                          <input class="player-volume" type="range" min="0" max="1" value="0.7" step="0.01" aria-label="Volume">
+                        </div>
+                      </div>
+                    </div>
+                    <audio class="photo-music" preload="metadata">
+                      <source src="dekha karu.mp3" type="audio/mpeg">
+                    </audio>
+                  </div>
+                </div>
+              </div>
+              <div class="photo-row">
+                <img src="aayushe (4).jpeg" alt="Aayushe at a cafe" loading="lazy">
+                <div class="photo-details">
+                  <div class="custom-music-player" aria-label="Music player">
+                    <div class="player-main">
+                      <div class="player-heading">
+                        <div class="player-meta">
+                          <div class="player-title">Tu hey toh</div>
+                          <p class="player-artist photo-note">Tu hi to rehbar hai <br>
+Tu hi hai mera rehnuma <br>
+Tu hi muqaddar hai <br>
+Tu hi hai naseeb mera</p>
+                        </div>
+                        <button class="player-play" type="button" aria-label="Play Dekha Karu" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        </button>
+                      </div>
+                      <div class="player-progress-row">
+                        <span class="player-time player-current">0:00</span>
+                        <input class="player-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song">
+                        <span class="player-time player-duration">0:00</span>
+                        <div class="player-volume-row">
+                          <svg class="player-volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05A4.486 4.486 0 0016.5 12zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                          <input class="player-volume" type="range" min="0" max="1" value="0.7" step="0.01" aria-label="Volume">
+                        </div>
+                      </div>
+                    </div>
+                    <audio class="photo-music" preload="metadata">
+                      <source src="tuh hey toh.mp3" type="audio/mpeg">
+                    </audio>
+                  </div>
+                </div>
+              </div>
+              <div class="photo-row">
+                <img src="aayushe (5).jpeg" alt="Aayushe through a window" loading="lazy">
+                <div class="photo-details">
+                  <div class="custom-music-player" aria-label="Music player">
+                    <div class="player-main">
+                      <div class="player-heading">
+                        <div class="player-meta">
+                          <div class="player-title">Dekhu mein</div>
+                          <p class="player-artist photo-note">Aksar Khayalon mein hoon <br>
+Tere mein kahin <br>
+
+Dekhun mein tujhe lamha lamha <br>
+Har pal apne seene mein rakhun <br>
+Har subhah tujhse milne ki <br>
+Chahat mein main jagun</p>
+                        </div>
+                        <button class="player-play" type="button" aria-label="Play Dekha Karu" aria-pressed="false">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+                        </button>
+                      </div>
+                      <div class="player-progress-row">
+                        <span class="player-time player-current">0:00</span>
+                        <input class="player-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through song">
+                        <span class="player-time player-duration">0:00</span>
+                        <div class="player-volume-row">
+                          <svg class="player-volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05A4.486 4.486 0 0016.5 12zm-2.5-8.77v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
+                          <input class="player-volume" type="range" min="0" max="1" value="0.7" step="0.01" aria-label="Volume">
+                        </div>
+                      </div>
+                    </div>
+                    <audio class="photo-music" preload="metadata">
+                      <source src="dekhu mein.mp3" type="audio/mpeg">
+                    </audio>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="strip-caption">Aayushe &hearts; 16</div>
+          </div>
+        </div>
+
+        <a class="action" href="more-things.html">Continue <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  <script src="script.js?v=2"></script>
+  <script>
+    const formatTime = seconds => {
+      if (!Number.isFinite(seconds)) return "0:00";
+      const minutes = Math.floor(seconds / 60);
+      const remainder = Math.floor(seconds % 60);
+      return `${minutes}:${String(remainder).padStart(2, "0")}`;
+    };
+
+    document.querySelectorAll(".custom-music-player").forEach(playerShell => {
+      const audio = playerShell.querySelector("audio");
+      const playButton = playerShell.querySelector(".player-play");
+      const progress = playerShell.querySelector(".player-progress");
+      const volume = playerShell.querySelector(".player-volume");
+      const currentTime = playerShell.querySelector(".player-current");
+      const duration = playerShell.querySelector(".player-duration");
+      const songTitle = playerShell.querySelector(".player-title").textContent.trim();
+      const playIcon = '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+      const pauseIcon = '<svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>';
+
+      audio.volume = Number(volume.value);
+
+      const setRangeProgress = (range, value, max) => {
+        const percent = max > 0 ? (value / max) * 100 : 0;
+        range.style.setProperty("--range-progress", `${percent}%`);
+      };
+
+      const setPlayingUI = isPlaying => {
+        playButton.innerHTML = isPlaying ? pauseIcon : playIcon;
+        playButton.setAttribute("aria-pressed", String(isPlaying));
+        playButton.setAttribute("aria-label", isPlaying ? `Pause ${songTitle}` : `Play ${songTitle}`);
+      };
+
+      playButton.addEventListener("click", () => {
+        if (audio.paused) {
+          document.querySelectorAll(".photo-music").forEach(otherAudio => {
+            if (otherAudio !== audio) otherAudio.pause();
+          });
+          audio.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener("play", () => setPlayingUI(true));
+      audio.addEventListener("pause", () => setPlayingUI(false));
+      audio.addEventListener("ended", () => {
+        setPlayingUI(false);
+        progress.value = "0";
+        currentTime.textContent = "0:00";
+        setRangeProgress(progress, 0, 100);
+      });
+
+      audio.addEventListener("loadedmetadata", () => {
+        duration.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener("durationchange", () => {
+        if (Number.isFinite(audio.duration)) duration.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        currentTime.textContent = formatTime(audio.currentTime);
+        const percent = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+        progress.value = String(percent);
+        setRangeProgress(progress, percent, 100);
+      });
+
+      progress.addEventListener("input", () => {
+        const percent = Number(progress.value);
+        setRangeProgress(progress, percent, 100);
+        if (Number.isFinite(audio.duration)) {
+          audio.currentTime = (percent / 100) * audio.duration;
+          currentTime.textContent = formatTime(audio.currentTime);
+        }
+      });
+
+      volume.addEventListener("input", () => {
+        audio.volume = Number(volume.value);
+        setRangeProgress(volume, Number(volume.value), 1);
+      });
+
+      setRangeProgress(volume, Number(volume.value), 1);
+    });
+  </script>
+</body>
+</html>
